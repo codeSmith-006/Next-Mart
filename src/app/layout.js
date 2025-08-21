@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "./components/navbar";
 import { SessionProvider } from "next-auth/react";
 import { Providers } from "./provider/provider";
+import Footer from "./components/footer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,6 +30,7 @@ export default function RootLayout({ children }) {
           <Navbar />
         </Providers>
         {children}
+        <Footer />
       </body>
     </html>
   );

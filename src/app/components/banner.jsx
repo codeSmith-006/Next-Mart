@@ -68,7 +68,7 @@ const Banner = () => {
   };
 
   return (
-    <div className="relative w-full h-screen pt-16 md:pt-5 overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="relative w-full h-screen pt-64 md:pt-32 overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
       {/* Dark top overlay for Navbar clarity */}
       <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-black/60 to-transparent z-10"></div>
       {/* Animated Background */}
