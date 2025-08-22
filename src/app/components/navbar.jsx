@@ -24,9 +24,10 @@ import Link from "next/link";
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  console.log("Current Pathname:", pathname.includes("dashboard")); // Debugging line to check current pathname
   // Get the current pathname
   const { data: session, status } = useSession(); // Get session data from NextAuth
-  console.log("Session Data:", session); // Debugging line to check session data
+  // console.log("Session Data:", session); // Debugging line to check session data
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false); // Check if user is logged in
@@ -76,11 +77,7 @@ export default function Navbar() {
     },
   ];
 
-  const handleGoogleSignIn = async () => {
-    await signIn("google");
-  };
-
-  if (!pathname.includes("login")) {
+  if (!pathname.includes("login") && !pathname.includes("dashboard")) {
     return (
       <>
         <motion.nav
@@ -169,7 +166,6 @@ export default function Navbar() {
               "
                     >
                       <FcGoogle size={24} />
-                      <span>Sign in with Google</span>
                     </button>
                   </Link>
                 ) : (
@@ -184,7 +180,7 @@ export default function Navbar() {
                         className="flex items-center space-x-1 bg-white/10 hover:bg-white/20 text-white border-white/30 rounded-lg"
                         icon={<PlusOutlined />}
                       >
-                        Add Product
+                        Dashboard
                       </Button>
                     </motion.div>
 
@@ -329,7 +325,7 @@ export default function Navbar() {
                           className="flex items-center justify-center space-x-2 bg-white/10 hover:bg-white/20 text-white border-white/30 rounded-lg"
                           icon={<PlusOutlined />}
                         >
-                          Add Product
+                          Dashboard
                         </Button>
                       </motion.div>
                       <motion.a

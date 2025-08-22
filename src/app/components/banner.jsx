@@ -14,26 +14,33 @@ const Banner = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
-  const slides = [
-    {
-      title: "Summer Collection",
-      subtitle: "Up to 70% Off",
-      description: "Discover the hottest trends of the season",
-      gradient: "from-purple-600 via-pink-600 to-orange-500",
-    },
-    {
-      title: "Tech Essentials",
-      subtitle: "Latest Gadgets",
-      description: "Upgrade your digital lifestyle today",
-      gradient: "from-blue-600 via-cyan-500 to-teal-500",
-    },
-    {
-      title: "Premium Fashion",
-      subtitle: "New Arrivals",
-      description: "Luxury meets comfort in every piece",
-      gradient: "from-indigo-600 via-purple-600 to-pink-600",
-    },
-  ];
+const slides = [
+  {
+    title: "Festive Sarees",
+    subtitle: "Up to 50% Off",
+    description: "Graceful drapes with timeless elegance",
+    gradient: "from-amber-600 via-orange-500 to-red-600",
+  },
+  {
+    title: "Elegant Salwar Suits",
+    subtitle: "New Collection",
+    description: "Perfect blends of comfort and tradition",
+    gradient: "from-rose-600 via-pink-500 to-yellow-500",
+  },
+  {
+    title: "Bridal Lehengas",
+    subtitle: "Grand Occasions",
+    description: "Make every wedding look unforgettable",
+    gradient: "from-red-700 via-amber-600 to-rose-600",
+  },
+  {
+    title: "Trendy Kurtis",
+    subtitle: "Everyday Wear",
+    description: "Chic, colorful & perfect for daily style",
+    gradient: "from-green-600 via-emerald-500 to-lime-500",
+  },
+];
+
 
   const features = [
     { icon: Zap, text: "Free Shipping" },
@@ -68,7 +75,7 @@ const Banner = () => {
   };
 
   return (
-    <div className="relative w-full h-screen pt-64 md:pt-32 overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="relative w-full h-screen pt-64 md:pt-32 pb-12 overflow-hidden bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
       {/* Dark top overlay for Navbar clarity */}
       <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-black/60 to-transparent z-10"></div>
       {/* Animated Background */}
