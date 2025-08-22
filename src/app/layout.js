@@ -27,19 +27,20 @@ export default function RootLayout({ children }) {
         <ReactQueryProvider>
           <Providers>
             <Navbar />
+
+            {children}
+            <Toaster
+              position="top-right"
+              reverseOrder={false}
+              toastOptions={{
+                duration: 3000,
+                style: {
+                  fontSize: "14px",
+                },
+              }}
+            />
+            <Footer />
           </Providers>
-          {children}
-          <Toaster
-            position="top-right"
-            reverseOrder={false}
-            toastOptions={{
-              duration: 3000,
-              style: {
-                fontSize: "14px",
-              },
-            }}
-          />
-          <Footer />
         </ReactQueryProvider>
       </body>
     </html>
