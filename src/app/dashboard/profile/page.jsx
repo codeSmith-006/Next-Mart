@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { Camera, Eye, EyeOff } from "lucide-react";
+import { useForm } from "react-hook-form";
 
 const contentVariants = {
   hidden: { opacity: 0, y: 20 },
@@ -19,15 +20,21 @@ const itemVariants = {
 };
 
 export default function ProfilePage() {
-  const [profileForm, setProfileForm] = useState({
-    name: "John Doe",
-    email: "john.doe@example.com",
-    phone: "+1 (555) 123-4567",
-    bio: "Passionate entrepreneur and product enthusiast",
-    avatar: null,
-    currentPassword: "",
-    newPassword: "",
-    confirmPassword: "",
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      name: "John Doe",
+      email: "john.doe@example.com",
+      phone: "+1 (555) 123-4567",
+      bio: "Passionate entrepreneur and product enthusiast",
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
   });
 
   const [showPasswords, setShowPasswords] = useState({
@@ -36,9 +43,8 @@ export default function ProfilePage() {
     confirm: false,
   });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log("Profile updated:", profileForm);
+  const onSubmit = (data) => {
+    console.log("Profile updated:", data);
     alert("Profile updated successfully!");
   };
 
@@ -58,15 +64,19 @@ export default function ProfilePage() {
         </p>
       </motion.div>
 
-      <div className="grid lg:grid-cols-3 gap-8">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="grid lg:grid-cols-3 gap-8"
+      >
         {/* Profile Picture */}
         <motion.div variants={itemVariants} className="lg:col-span-1">
           <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 text-center">
             <div className="relative inline-block mb-6">
               <div className="w-32 h-32 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center text-white text-4xl font-bold mx-auto">
-                {profileForm.name.charAt(0)}
+                {watch("name").charAt(0)}
               </div>
               <motion.button
+                type="button"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
                 className="absolute bottom-0 right-0 bg-white rounded-full p-2 shadow-lg border border-gray-200 hover:border-purple-500 transition-colors"
@@ -75,15 +85,16 @@ export default function ProfilePage() {
               </motion.button>
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-2">
-              {profileForm.name}
+              {watch("name")}
             </h3>
-            <p className="text-gray-600">{profileForm.email}</p>
+            <p className="text-gray-600">{watch("email")}</p>
           </div>
         </motion.div>
 
         {/* Profile Form */}
         <motion.div variants={itemVariants} className="lg:col-span-2">
           <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 space-y-6">
+            {/* Name + Email */}
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-3">
@@ -91,12 +102,14 @@ export default function ProfilePage() {
                 </label>
                 <input
                   type="text"
-                  value={profileForm.name}
-                  onChange={(e) =>
-                    setProfileForm({ ...profileForm, name: e.target.value })
-                  }
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 transition-all outline-none"
+                  {...register("name", { required: "Name is required" })}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
                 />
+                {errors.name && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.name.message}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -105,40 +118,38 @@ export default function ProfilePage() {
                 </label>
                 <input
                   type="email"
-                  value={profileForm.email}
-                  onChange={(e) =>
-                    setProfileForm({ ...profileForm, email: e.target.value })
-                  }
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 transition-all outline-none"
+                  {...register("email", { required: "Email is required" })}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
                 />
+                {errors.email && (
+                  <p className="text-red-500 text-sm mt-1">
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
             </div>
 
+            {/* Phone */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-3">
                 Phone Number
               </label>
               <input
                 type="tel"
-                value={profileForm.phone}
-                onChange={(e) =>
-                  setProfileForm({ ...profileForm, phone: e.target.value })
-                }
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 transition-all outline-none"
+                {...register("phone")}
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
               />
             </div>
 
+            {/* Bio */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-3">
                 Bio
               </label>
               <textarea
-                value={profileForm.bio}
-                onChange={(e) =>
-                  setProfileForm({ ...profileForm, bio: e.target.value })
-                }
+                {...register("bio")}
                 rows={3}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 transition-all outline-none resize-none"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none resize-none"
               />
             </div>
 
@@ -148,28 +159,20 @@ export default function ProfilePage() {
                 Change Password
               </h4>
               <div className="space-y-4">
+                {/* Current Password */}
                 <div className="relative">
                   <label className="block text-sm font-semibold text-gray-700 mb-3">
                     Current Password
                   </label>
                   <input
                     type={showPasswords.current ? "text" : "password"}
-                    value={profileForm.currentPassword}
-                    onChange={(e) =>
-                      setProfileForm({
-                        ...profileForm,
-                        currentPassword: e.target.value,
-                      })
-                    }
-                    className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 transition-all outline-none"
+                    {...register("currentPassword")}
+                    className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
                   />
                   <button
                     type="button"
                     onClick={() =>
-                      setShowPasswords({
-                        ...showPasswords,
-                        current: !showPasswords.current,
-                      })
+                      setShowPasswords((p) => ({ ...p, current: !p.current }))
                     }
                     className="absolute right-3 top-11 text-gray-400 hover:text-gray-600"
                   >
@@ -181,6 +184,7 @@ export default function ProfilePage() {
                   </button>
                 </div>
 
+                {/* New + Confirm Password */}
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="relative">
                     <label className="block text-sm font-semibold text-gray-700 mb-3">
@@ -188,22 +192,13 @@ export default function ProfilePage() {
                     </label>
                     <input
                       type={showPasswords.new ? "text" : "password"}
-                      value={profileForm.newPassword}
-                      onChange={(e) =>
-                        setProfileForm({
-                          ...profileForm,
-                          newPassword: e.target.value,
-                        })
-                      }
-                      className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 transition-all outline-none"
+                      {...register("newPassword")}
+                      className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
                     />
                     <button
                       type="button"
                       onClick={() =>
-                        setShowPasswords({
-                          ...showPasswords,
-                          new: !showPasswords.new,
-                        })
+                        setShowPasswords((p) => ({ ...p, new: !p.new }))
                       }
                       className="absolute right-3 top-11 text-gray-400 hover:text-gray-600"
                     >
@@ -221,22 +216,17 @@ export default function ProfilePage() {
                     </label>
                     <input
                       type={showPasswords.confirm ? "text" : "password"}
-                      value={profileForm.confirmPassword}
-                      onChange={(e) =>
-                        setProfileForm({
-                          ...profileForm,
-                          confirmPassword: e.target.value,
-                        })
-                      }
-                      className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 transition-all outline-none"
+                      {...register("confirmPassword", {
+                        validate: (value) =>
+                          value === watch("newPassword") ||
+                          "Passwords do not match",
+                      })}
+                      className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
                     />
                     <button
                       type="button"
                       onClick={() =>
-                        setShowPasswords({
-                          ...showPasswords,
-                          confirm: !showPasswords.confirm,
-                        })
+                        setShowPasswords((p) => ({ ...p, confirm: !p.confirm }))
                       }
                       className="absolute right-3 top-11 text-gray-400 hover:text-gray-600"
                     >
@@ -246,22 +236,28 @@ export default function ProfilePage() {
                         <Eye size={20} />
                       )}
                     </button>
+                    {errors.confirmPassword && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors.confirmPassword.message}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
 
+            {/* Submit Button */}
             <motion.button
+              type="submit"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              onClick={handleSubmit}
               className="w-full py-4 bg-gradient-to-r from-purple-500 to-pink-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
             >
               Update Profile
             </motion.button>
           </div>
         </motion.div>
-      </div>
+      </form>
     </motion.div>
   );
 }
