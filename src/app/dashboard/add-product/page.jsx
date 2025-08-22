@@ -1,250 +1,198 @@
 "use client";
-
-import React from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { motion } from "framer-motion";
 import { Camera, Save } from "lucide-react";
+import { motion } from "framer-motion";
+import { LoadingOutlined } from "@ant-design/icons";
+import axios from "axios";
+import toast from "react-hot-toast";
 
-const contentVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, staggerChildren: 0.1 },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0 },
-};
-
-export default function AddProductPage() {
+export default function AddProductForm() {
   const {
     register,
     handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm();
+    setValue,
+    watch,
+    formState: { isValid },
+  } = useForm({ mode: "onChange" });
 
-  const onSubmit = (data) => {
-    // Convert CSV string to arrays
-    const formattedProduct = {
-      ...data,
-      availableColors: data.availableColors
-        ? data.availableColors.split(",").map((c) => c.trim())
-        : [],
-      availableSizes: data.availableSizes
-        ? data.availableSizes.split(",").map((s) => s.trim())
-        : [],
-      image: data.image?.[0] || null,
-    };
+  const [loading, setLoading] = useState(false);
+  const [preview, setPreview] = useState(null);
 
-    console.log("Product submitted:", formattedProduct);
-    alert("Product added successfully!");
-    reset();
+  const imageValue = watch("image"); // watch image field
+
+  // ✅ explicitly register image field once
+  // so we don't need to attach register to file input
+  register("image", { required: "Product image is required" });
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      toast.error("Only JPG/PNG files are allowed!");
+      return;
+    }
+
+    setLoading(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "carecamp_unsigned");
+
+    try {
+      const res = await axios.post(
+        "https://api.cloudinary.com/v1_1/dlr8t4tyc/image/upload",
+        formData
+      );
+      const imgUrl = res.data.secure_url;
+      setPreview(imgUrl);
+
+      // ✅ update react-hook-form value properly
+      setValue("image", imgUrl, { shouldValidate: true, shouldDirty: true });
+      toast.success("Image uploaded!");
+    } catch (err) {
+      toast.error("Failed to upload image.");
+    } finally {
+      setLoading(false);
+    }
   };
 
+  const onSubmit = async (data) => {
+    console.log("✅ Product submitted:", data);
+    toast.success("Product added successfully!");
+
+    const result = await axios.post("/api/products", data);
+    console.log("Server response:", result.data);
+  };
 
   return (
-    <motion.div
-      variants={contentVariants}
-      initial="hidden"
-      animate="visible"
-      className="max-w-2xl mx-auto"
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="max-w-5xl mx-auto p-6 sm:p-8 bg-white rounded-2xl shadow-md border border-gray-100"
     >
-      {/* Page Title */}
-      <motion.div variants={itemVariants} className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
-          Add New Product
-        </h1>
-        <p className="text-gray-600">Create and manage your product catalog</p>
-      </motion.div>
+      <h1 className="text-3xl font-bold mb-6 text-gray-900">Add New Product</h1>
 
-      <motion.form
-        onSubmit={handleSubmit(onSubmit)}
-        variants={itemVariants}
-        className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 space-y-6"
-      >
-        {/* Product Image Upload */}
-        <div>
+      <div className="flex flex-col md:flex-row gap-8">
+        {/* Left: Image Upload */}
+        <div className="md:w-1/3 flex-none">
           <label className="block text-sm font-semibold text-gray-700 mb-3">
             Product Image
           </label>
           <motion.div
             whileHover={{ scale: 1.02 }}
             className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-purple-400 transition-colors cursor-pointer"
+            onClick={() =>
+              document.getElementById("product-image-input").click()
+            }
           >
             <div className="flex flex-col items-center">
-              <Camera size={48} className="text-gray-400 mb-4" />
-              <p className="text-gray-600 font-medium">
-                Click to upload product image
-              </p>
-              <p className="text-gray-400 text-sm mt-2">PNG, JPG up to 10MB</p>
+              {loading ? (
+                <LoadingOutlined className="text-gray-400 text-3xl animate-spin mb-4" />
+              ) : preview ? (
+                <img
+                  src={preview}
+                  alt="product"
+                  className="w-40 h-40 object-cover rounded-md mx-auto mb-4"
+                />
+              ) : (
+                <>
+                  <Camera size={48} className="text-gray-400 mb-4" />
+                  <p className="text-gray-600 font-medium">
+                    Click to upload product image
+                  </p>
+                  <p className="text-gray-400 text-sm mt-2">
+                    PNG, JPG up to 10MB
+                  </p>
+                </>
+              )}
             </div>
             <input
               type="file"
+              id="product-image-input"
               accept="image/*"
-              {...register("image")}
+              onChange={handleFileChange}
               className="hidden"
             />
           </motion.div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Product Name */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">
-              Product Name
-            </label>
-            <input
-              type="text"
-              {...register("name", { required: "Name is required" })}
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
-              placeholder="Enter product name"
-            />
-            {errors.name && (
-              <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
-            )}
-          </div>
-
-          {/* Price */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">
-              Price
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              {...register("price", { required: "Price is required" })}
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
-              placeholder="0.00"
-            />
-            {errors.price && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.price.message}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Category */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-3">
-            Category
-          </label>
+        {/* Right: Product Inputs */}
+        <div className="md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <input
             type="text"
+            {...register("name", { required: "Product name is required" })}
+            placeholder="Product name"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200"
+          />
+          <input
+            type="number"
+            step="0.01"
+            {...register("price", { required: "Price is required" })}
+            placeholder="0.00"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200"
+          />
+          <select
             {...register("category", { required: "Category is required" })}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
-            placeholder="Footwear"
-          />
-          {errors.category && (
-            <p className="text-red-500 text-sm mt-1">
-              {errors.category.message}
-            </p>
-          )}
-        </div>
-
-        {/* Available Colors */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-3">
-            Available Colors (comma separated)
-          </label>
+            className="w-full px-4 py-3 rounded-xl border border-gray-200"
+          >
+            <option value="">Select a category</option>
+            <option value="electronics">Electronics</option>
+            <option value="clothing">Clothing</option>
+            <option value="home">Home & Garden</option>
+            <option value="footwear">Footwear</option>
+          </select>
           <input
             type="text"
-            {...register("availableColors")}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
-            placeholder="Gold, Red, Beige"
+            {...register("material", { required: "Material is required" })}
+            placeholder="Material"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200"
           />
-        </div>
-
-        {/* Available Sizes */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-3">
-            Available Sizes (comma separated)
-          </label>
           <input
             type="text"
-            {...register("availableSizes")}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
-            placeholder="6, 7, 8, 9"
+            {...register("availableColors", {
+              required: "Colors are required",
+            })}
+            placeholder="Available colors (comma separated)"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200"
           />
-        </div>
-
-        {/* Material */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-3">
-            Material
-          </label>
           <input
             type="text"
-            {...register("material")}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
-            placeholder="Leather & Embroidery"
+            {...register("availableSizes", { required: "Sizes are required" })}
+            placeholder="Available sizes (comma separated)"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200"
           />
-        </div>
-
-        {/* Discount */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-3">
-            Discount
-          </label>
           <input
             type="text"
-            {...register("discount")}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
-            placeholder="10% Off"
+            {...register("discount", { required: "Discount is required" })}
+            placeholder="Discount"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200"
           />
-        </div>
-
-        {/* Rating */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-3">
-            Rating
-          </label>
           <input
             type="number"
             step="0.1"
             min="0"
             max="5"
-            {...register("rating")}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none"
-            placeholder="4.6"
+            {...register("rating", { required: "Rating is required" })}
+            placeholder="Rating (0-5)"
+            className="w-full px-4 py-3 rounded-xl border border-gray-200"
           />
-        </div>
-
-        {/* Description */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-3">
-            Description
-          </label>
           <textarea
             rows={4}
             {...register("description", {
               required: "Description is required",
             })}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none resize-none"
             placeholder="Describe your product..."
+            className="w-full px-4 py-3 col-span-2 rounded-xl border border-gray-200 mt-2"
           />
-          {errors.description && (
-            <p className="text-red-500 text-sm mt-1">
-              {errors.description.message}
-            </p>
-          )}
         </div>
+      </div>
 
-        {/* Submit Button */}
-        <motion.button
-          type="submit"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="w-full py-4 bg-gradient-to-r from-purple-500 to-pink-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2"
-        >
-          <Save size={20} />
-          Add Product
-        </motion.button>
-      </motion.form>
-    </motion.div>
+      <button
+        type="submit"
+        disabled={!isValid || !imageValue} // ✅ will now enable properly
+        className="w-full py-4 mt-6 bg-gradient-to-r from-purple-500 to-pink-600 text-white font-semibold rounded-xl flex items-center justify-center gap-2 hover:from-purple-600 hover:to-pink-700 transition-colors"
+      >
+        <Save size={20} /> Add Product
+      </button>
+    </form>
   );
 }

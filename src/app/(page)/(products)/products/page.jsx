@@ -46,6 +46,7 @@ export default function ProductPage() {
               name={p.name}
               price={p.price}
               image={p.image}
+              rating={p.rating}
             />
           ))}
         </div>

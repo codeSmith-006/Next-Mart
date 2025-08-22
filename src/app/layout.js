@@ -4,6 +4,7 @@ import Navbar from "./components/navbar";
 import Footer from "./components/footer";
 import { Providers } from "./provider/provider";
 import ReactQueryProvider from "./components/ReactQueryProvider";
+import { Toaster } from "react-hot-toast";
 // import ReactQueryProvider from "./components/ReactQueryProvider";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -28,6 +29,16 @@ export default function RootLayout({ children }) {
             <Navbar />
           </Providers>
           {children}
+          <Toaster
+            position="top-right"
+            reverseOrder={false}
+            toastOptions={{
+              duration: 3000,
+              style: {
+                fontSize: "14px",
+              },
+            }}
+          />
           <Footer />
         </ReactQueryProvider>
       </body>
