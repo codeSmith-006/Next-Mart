@@ -7,7 +7,7 @@ import { LoadingOutlined } from "@ant-design/icons";
 
 export default function ProductDetails() {
   const { id } = useParams();
-  console.log("Product ID from params:", id);
+  // console.log("Product ID from params:", id);
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["product", id],
     queryFn: async () => {
@@ -18,7 +18,7 @@ export default function ProductDetails() {
     },
   });
 
-  console.log("Product data:", data);
+  // console.log("Product data:", data);
 
   const antIcon = (
     <LoadingOutlined style={{ fontSize: 36, color: "#ec4899" }} spin />

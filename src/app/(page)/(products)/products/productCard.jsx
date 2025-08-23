@@ -15,10 +15,10 @@ export default function ProductCard({
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  console.log("Product card ID:", id);
+  // console.log("Product card ID:", id);
 
   const handleViewDetails = () => {
-    console.log("clicked");
+    // console.log("clicked");
   };
 
   const cardVariants = {

@@ -5,7 +5,7 @@ import { ObjectId } from "mongodb";
 export async function GET(request, { params }) {
   try {
     const { id } = await params;
-    console.log("Fetching product with ID:", id);
+    // console.log("Fetching product with ID:", id);
 
     // validate id
     if (!ObjectId.isValid(id)) {

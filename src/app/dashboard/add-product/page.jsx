@@ -7,12 +7,12 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-
+    
 export default function AddProductForm() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const [authLoading, setAuthLoading] = useState(true);
-
+  
   const {
     register,
     handleSubmit,
@@ -21,21 +21,21 @@ export default function AddProductForm() {
     reset,
     formState: { errors, isValid },
   } = useForm({ mode: "onChange", defaultValues: { image: "" } });
-
+    
   const [loading, setLoading] = useState(false);
   const [preview, setPreview] = useState(null);
-
+  
   const imageValue = watch("image");
-
+  
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-
+  
     if (!["image/jpeg", "image/png"].includes(file.type)) {
       toast.error("Only JPG/PNG files are allowed!");
       return;
     }
-
+  
     setLoading(true);
     const formData = new FormData();
     formData.append("file", file);
@@ -64,7 +64,7 @@ export default function AddProductForm() {
     }
 
     try {
-      // ⬅️ Add timestamp
+
       const payload = {
         ...data,
         createdAt: new Date().toISOString(),

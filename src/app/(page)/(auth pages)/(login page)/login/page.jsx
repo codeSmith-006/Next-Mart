@@ -40,9 +40,9 @@ const GoogleLoginPage = () => {
   const { data: session } = useSession();
 
   const handleGoogleSignIn = async () => {
-    console.log("Redirecting to Google for authentication...");
+    // console.log("Redirecting to Google for authentication...");
     await signIn("google", { callbackUrl: "/products" });
-    console.log("Session data:", session);
+    // console.log("Session data:", session);
     setIsLoading(true);
     // Simulate loading
     setTimeout(() => {
