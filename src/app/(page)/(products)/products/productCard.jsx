@@ -15,7 +15,11 @@ export default function ProductCard({
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  console.log("Product ID:", id);
+  console.log("Product card ID:", id);
+
+  const handleViewDetails = () => {
+    console.log("clicked");
+  };
 
   const cardVariants = {
     hidden: { opacity: 0, y: 20 },
@@ -177,9 +181,9 @@ export default function ProductCard({
         {/* Enhanced Action Buttons */}
         <div className="flex items-center gap-3 pt-2">
           {/* View Details Button - Now takes more space */}
-          <motion.button
-            whileHover={{ scale: 1.02, y: -1 }}
-            whileTap={{ scale: 0.98 }}
+          <button
+            // whileHover={{ scale: 1.02, y: -1 }}
+            // whileTap={{ scale: 0.98 }}
             className="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-violet-600 text-white font-semibold shadow-lg hover:shadow-xl hover:from-pink-600 hover:to-violet-700 transition-all duration-300 relative overflow-hidden group"
           >
             <motion.div
@@ -187,13 +191,12 @@ export default function ProductCard({
               style={{ transform: "skewX(-15deg)" }}
             />
             <Link
-              href={`/products/${id}`}
+              href={`/products/${id}`} // ✅ navigate to details page
               className="relative z-10 flex items-center justify-center gap-2"
             >
-              {" "}
-              <span className="relative z-10">View Details</span>
+              View Details
             </Link>
-          </motion.button>
+          </button>
 
           {/* Enhanced Add to Cart Button */}
           <motion.button
