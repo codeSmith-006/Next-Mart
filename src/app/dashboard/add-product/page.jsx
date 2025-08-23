@@ -11,24 +11,7 @@ import { useSession } from "next-auth/react";
 export default function AddProductForm() {
   const router = useRouter();
   const { data: session, status } = useSession();
-  const [authLoading, setAuthLoading] = useState(true); // ✅ auth loading state
-
-  useEffect(() => {
-    if (status === "unauthenticated") {
-      router.replace("/login"); // redirect if not logged in
-    } else if (status === "authenticated") {
-      setAuthLoading(false); // done loading
-    }
-  }, [status, router]);
-
-  // show spinner until auth is resolved
-  if (authLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <LoadingOutlined className="text-pink-500 text-4xl animate-spin" />
-      </div>
-    );
-  }
+  const [authLoading, setAuthLoading] = useState(true);
 
   const {
     register,
@@ -37,13 +20,12 @@ export default function AddProductForm() {
     watch,
     reset,
     formState: { errors, isValid },
-  } = useForm({ mode: "onChange" });
+  } = useForm({ mode: "onChange", defaultValues: { image: "" } });
 
   const [loading, setLoading] = useState(false);
   const [preview, setPreview] = useState(null);
 
   const imageValue = watch("image");
-  register("image", { required: "Product image is required" });
 
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
@@ -76,13 +58,19 @@ export default function AddProductForm() {
   };
 
   const onSubmit = async (data) => {
-    if (!imageValue) {
+    if (!data.image) {
       toast.error("Please upload a product image!");
       return;
     }
 
     try {
-      const result = await axios.post("/api/products", data);
+      // ⬅️ Add timestamp
+      const payload = {
+        ...data,
+        createdAt: new Date().toISOString(),
+      };
+
+      const result = await axios.post("/api/products", payload);
       toast.success("Product added successfully!");
       reset();
       setPreview(null);

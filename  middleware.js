@@ -1,12 +1,10 @@
-// middleware.js
-import { withAuth } from "next-auth/middleware";
+// import { useSession } from "next-auth/react";
+// import { NextResponse } from "next/server";
 
-export default withAuth({
-  pages: {
-    signIn: "/login", // redirect here if user is not authenticated
-  },
-});
-
-export const config = {
-  matcher: ["/dashboard/add-product"], // protect this route
-};
+// // This function can be marked `async` if using `await` inside
+// export function middleware(request) {
+//   const isAddProductPath = request.nextUrl.pathname.startsWith(
+//     "/dashboard/add-product"
+//   );
+//   return NextResponse.next();
+// }
