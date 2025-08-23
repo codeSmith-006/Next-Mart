@@ -14,33 +14,32 @@ const Banner = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
-const slides = [
-  {
-    title: "Festive Sarees",
-    subtitle: "Up to 50% Off",
-    description: "Graceful drapes with timeless elegance",
-    gradient: "from-amber-600 via-orange-500 to-red-600",
-  },
-  {
-    title: "Elegant Salwar Suits",
-    subtitle: "New Collection",
-    description: "Perfect blends of comfort and tradition",
-    gradient: "from-rose-600 via-pink-500 to-yellow-500",
-  },
-  {
-    title: "Bridal Lehengas",
-    subtitle: "Grand Occasions",
-    description: "Make every wedding look unforgettable",
-    gradient: "from-red-700 via-amber-600 to-rose-600",
-  },
-  {
-    title: "Trendy Kurtis",
-    subtitle: "Everyday Wear",
-    description: "Chic, colorful & perfect for daily style",
-    gradient: "from-green-600 via-emerald-500 to-lime-500",
-  },
-];
-
+  const slides = [
+    {
+      title: "Festive Sarees",
+      subtitle: "Up to 50% Off",
+      description: "Graceful drapes with timeless elegance",
+      gradient: "from-amber-600 via-orange-500 to-red-600",
+    },
+    {
+      title: "Elegant Salwar Suits",
+      subtitle: "New Collection",
+      description: "Perfect blends of comfort and tradition",
+      gradient: "from-rose-600 via-pink-500 to-yellow-500",
+    },
+    {
+      title: "Bridal Lehengas",
+      subtitle: "Grand Occasions",
+      description: "Make every wedding look unforgettable",
+      gradient: "from-red-700 via-amber-600 to-rose-600",
+    },
+    {
+      title: "Trendy Kurtis",
+      subtitle: "Everyday Wear",
+      description: "Chic, colorful & perfect for daily style",
+      gradient: "from-green-600 via-emerald-500 to-lime-500",
+    },
+  ];
 
   const features = [
     { icon: Zap, text: "Free Shipping" },
@@ -209,47 +208,7 @@ const slides = [
               initial={{ opacity: 0, x: 100 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 1, delay: 0.5 }}
-            >
-              {/* Floating Product Cards */}
-              <div className="relative">
-                <motion.div
-                  className="absolute top-0 right-0 w-64 h-80 bg-gradient-to-br from-white/20 to-white/5 backdrop-blur-lg rounded-3xl border border-white/20 p-6 shadow-2xl"
-                  animate={{
-                    y: [0, -20, 0],
-                    rotateY: [0, 5, 0],
-                  }}
-                  transition={{
-                    duration: 4,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                >
-                  <div className="w-full h-40 bg-gradient-to-br from-purple-400 to-pink-400 rounded-2xl mb-4 flex items-center justify-center">
-                    <Sparkles size={40} className="text-white" />
-                  </div>
-                  <h3 className="text-white font-semibold text-lg mb-2">
-                    Premium Item
-                  </h3>
-                  <p className="text-purple-200 text-sm mb-4">
-                    Limited Edition
-                  </p>
-                  <div className="flex items-center justify-between">
-                    <span className="text-2xl font-bold text-yellow-300">
-                      $299
-                    </span>
-                    <div className="flex gap-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          size={12}
-                          className="text-yellow-300 fill-current"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-              </div>
-            </motion.div>
+            ></motion.div>
           </div>
         </div>
       </div>
