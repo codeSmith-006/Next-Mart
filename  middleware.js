@@ -1,10 +1,24 @@
-// import { useSession } from "next-auth/react";
-// import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
 
-// // This function can be marked `async` if using `await` inside
-// export function middleware(request) {
-//   const isAddProductPath = request.nextUrl.pathname.startsWith(
-//     "/dashboard/add-product"
-//   );
-//   return NextResponse.next();
-// }
+export async function middleware(request) {
+  const token = await getToken({
+    req: request,
+    secret: process.env.NEXTAUTH_SECRET,
+  });
+
+  const { pathname } = request.nextUrl;
+
+  // Protect dashboard add-product
+  if (pathname.startsWith("/dashboard/add-product")) {
+    if (!token) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/dashboard/:path*"], // runs for all dashboard routes
+};

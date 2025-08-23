@@ -117,24 +117,6 @@ export default function Navbar() {
                     <AppstoreOutlined />
                     <span>Products</span>
                   </motion.a>
-                  <motion.a
-                    href="/about"
-                    className="flex items-center space-x-1 text-white hover:text-gray-200 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
-                    whileHover={{ y: -2 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <InfoCircleOutlined />
-                    <span>About</span>
-                  </motion.a>
-                  <motion.a
-                    href="/contact"
-                    className="flex items-center space-x-1 text-white hover:text-gray-200 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
-                    whileHover={{ y: -2 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <ContactsOutlined />
-                    <span>Contact</span>
-                  </motion.a>
                 </div>
               </div>
 
