@@ -63,12 +63,6 @@ export default function Navbar() {
   // Profile dropdown menu items
   const profileMenuItems = [
     {
-      key: "profile",
-      label: "Profile",
-      icon: <UserOutlined />,
-      onClick: () => console.log("Profile clicked"),
-    },
-    {
       key: "logout",
       label: "Logout",
       icon: <LogoutOutlined />,
@@ -328,15 +322,6 @@ export default function Navbar() {
                           Dashboard
                         </Button>
                       </motion.div>
-                      <motion.a
-                        href="/profile"
-                        className="flex items-center space-x-2 w-full px-4 py-3 rounded-lg text-base font-medium text-white hover:bg-white/10 transition-colors duration-200"
-                        whileHover={{ x: 4 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        <UserOutlined />
-                        <span>Profile</span>
-                      </motion.a>
                       <motion.button
                         onClick={handleLogout}
                         className="flex items-center space-x-2 w-full px-4 py-3 rounded-lg text-base font-medium text-red-400 hover:bg-red-600/20 transition-colors duration-200"

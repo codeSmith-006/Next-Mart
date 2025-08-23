@@ -37,9 +37,12 @@ const FcGoogle = ({ size = 24 }) => (
 const GoogleLoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const { data: session } = useSession();
 
   const handleGoogleSignIn = async () => {
-    await signIn("google", { callbackUrl: "/" });
+    console.log("Redirecting to Google for authentication...");
+    await signIn("google", { callbackUrl: "/products" });
+    console.log("Session data:", session);
     setIsLoading(true);
     // Simulate loading
     setTimeout(() => {

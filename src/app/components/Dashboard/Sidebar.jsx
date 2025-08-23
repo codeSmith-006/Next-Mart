@@ -21,13 +21,6 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }) {
           >
             <Plus size={18} /> Add Product
           </Link>
-          <Link
-            href="/dashboard/profile"
-            className="flex items-center gap-2 text-gray-700 hover:text-blue-600"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <User size={18} /> Profile
-          </Link>
         </nav>
       </div>
     </motion.aside>

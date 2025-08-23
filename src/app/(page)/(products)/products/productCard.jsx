@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingCart, Heart, Eye, Star, X } from "lucide-react";
+import Link from "next/link";
 
 export default function ProductCard({
   name,
@@ -9,10 +10,12 @@ export default function ProductCard({
   image,
   rating = 4.5,
   discount = null,
+  id,
 }) {
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  console.log("Product ID:", id);
 
   const cardVariants = {
     hidden: { opacity: 0, y: 20 },
@@ -130,7 +133,6 @@ export default function ProductCard({
               />
             </motion.div>
           </div>
-
         </div>
       )}
 
@@ -184,7 +186,13 @@ export default function ProductCard({
               className="absolute inset-0 bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500 ease-out"
               style={{ transform: "skewX(-15deg)" }}
             />
-            <span className="relative z-10">View Details</span>
+            <Link
+              href={`/products/${id}`}
+              className="relative z-10 flex items-center justify-center gap-2"
+            >
+              {" "}
+              <span className="relative z-10">View Details</span>
+            </Link>
           </motion.button>
 
           {/* Enhanced Add to Cart Button */}

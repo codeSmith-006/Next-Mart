@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Camera, Save } from "lucide-react";
-import { motion } from "framer-motion";
 import { LoadingOutlined } from "@ant-design/icons";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -13,21 +12,21 @@ export default function AddProductForm() {
     handleSubmit,
     setValue,
     watch,
-    formState: { isValid },
+    reset,
+    formState: { errors, isValid },
   } = useForm({ mode: "onChange" });
 
   const [loading, setLoading] = useState(false);
   const [preview, setPreview] = useState(null);
 
-  const imageValue = watch("image"); // watch image field
+  const imageValue = watch("image");
 
-  // ✅ explicitly register image field once
-  // so we don't need to attach register to file input
   register("image", { required: "Product image is required" });
 
   const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
     if (!["image/jpeg", "image/png"].includes(file.type)) {
       toast.error("Only JPG/PNG files are allowed!");
       return;
@@ -45,11 +44,9 @@ export default function AddProductForm() {
       );
       const imgUrl = res.data.secure_url;
       setPreview(imgUrl);
-
-      // ✅ update react-hook-form value properly
-      setValue("image", imgUrl, { shouldValidate: true, shouldDirty: true });
+      setValue("image", imgUrl, { shouldValidate: true });
       toast.success("Image uploaded!");
-    } catch (err) {
+    } catch {
       toast.error("Failed to upload image.");
     } finally {
       setLoading(false);
@@ -57,11 +54,20 @@ export default function AddProductForm() {
   };
 
   const onSubmit = async (data) => {
-    console.log("✅ Product submitted:", data);
-    toast.success("Product added successfully!");
+    if (!imageValue) {
+      toast.error("Please upload a product image!");
+      return;
+    }
 
-    const result = await axios.post("/api/products", data);
-    console.log("Server response:", result.data);
+    try {
+      const result = await axios.post("/api/products", data);
+      toast.success("Product added successfully!");
+      reset();
+      setPreview(null);
+      console.log("Server response:", result.data);
+    } catch (err) {
+      toast.error("Failed to add product.");
+    }
   };
 
   return (
@@ -77,9 +83,10 @@ export default function AddProductForm() {
           <label className="block text-sm font-semibold text-gray-700 mb-3">
             Product Image
           </label>
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-purple-400 transition-colors cursor-pointer"
+          <div
+            className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer hover:border-purple-400 transition-colors ${
+              errors.image ? "border-red-500" : "border-gray-300"
+            }`}
             onClick={() =>
               document.getElementById("product-image-input").click()
             }
@@ -112,84 +119,88 @@ export default function AddProductForm() {
               onChange={handleFileChange}
               className="hidden"
             />
-          </motion.div>
+          </div>
+          {errors.image && (
+            <p className="text-red-500 text-sm mt-2">{errors.image.message}</p>
+          )}
         </div>
 
         {/* Right: Product Inputs */}
         <div className="md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <input
-            type="text"
-            {...register("name", { required: "Product name is required" })}
-            placeholder="Product name"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200"
-          />
-          <input
-            type="number"
-            step="0.01"
-            {...register("price", { required: "Price is required" })}
-            placeholder="0.00"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200"
-          />
-          <select
-            {...register("category", { required: "Category is required" })}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200"
-          >
-            <option value="">Select a category</option>
-            <option value="electronics">Electronics</option>
-            <option value="clothing">Clothing</option>
-            <option value="home">Home & Garden</option>
-            <option value="footwear">Footwear</option>
-          </select>
-          <input
-            type="text"
-            {...register("material", { required: "Material is required" })}
-            placeholder="Material"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200"
-          />
-          <input
-            type="text"
-            {...register("availableColors", {
-              required: "Colors are required",
-            })}
-            placeholder="Available colors (comma separated)"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200"
-          />
-          <input
-            type="text"
-            {...register("availableSizes", { required: "Sizes are required" })}
-            placeholder="Available sizes (comma separated)"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200"
-          />
-          <input
-            type="text"
-            {...register("discount", { required: "Discount is required" })}
-            placeholder="Discount"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200"
-          />
-          <input
-            type="number"
-            step="0.1"
-            min="0"
-            max="5"
-            {...register("rating", { required: "Rating is required" })}
-            placeholder="Rating (0-5)"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200"
-          />
-          <textarea
-            rows={4}
-            {...register("description", {
-              required: "Description is required",
-            })}
-            placeholder="Describe your product..."
-            className="w-full px-4 py-3 col-span-2 rounded-xl border border-gray-200 mt-2"
-          />
+          {[
+            { name: "name", placeholder: "Product name" },
+            {
+              name: "price",
+              placeholder: "Price",
+              type: "number",
+              step: "0.01",
+            },
+            { name: "category", placeholder: "Category" },
+            { name: "material", placeholder: "Material" },
+            {
+              name: "availableColors",
+              placeholder: "Available colors (comma separated)",
+            },
+            {
+              name: "availableSizes",
+              placeholder: "Available sizes (comma separated)",
+            },
+            { name: "discount", placeholder: "Discount" },
+            {
+              name: "rating",
+              placeholder: "Rating (0-5)",
+              type: "number",
+              step: "0.1",
+              min: 0,
+              max: 5,
+            },
+          ].map((field) => (
+            <div key={field.name}>
+              <input
+                type={field.type || "text"}
+                step={field.step}
+                min={field.min}
+                max={field.max}
+                placeholder={field.placeholder}
+                {...register(field.name, {
+                  required: `${field.placeholder} is required`,
+                })}
+                className={`w-full px-4 py-3 rounded-xl border ${
+                  errors[field.name] ? "border-red-500" : "border-gray-200"
+                }`}
+              />
+              {errors[field.name] && (
+                <p className="text-red-500 text-sm mt-1">
+                  {errors[field.name]?.message}
+                </p>
+              )}
+            </div>
+          ))}
+
+          <div className="col-span-2">
+            <textarea
+              rows={4}
+              {...register("description", {
+                required: "Description is required",
+              })}
+              placeholder="Describe your product..."
+              className={`w-full px-4 py-3 rounded-xl border ${
+                errors.description ? "border-red-500" : "border-gray-200"
+              } mt-2`}
+            />
+            {errors.description && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.description.message}
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
       <button
         type="submit"
-        disabled={!isValid || !imageValue} // ✅ will now enable properly
-        className="w-full py-4 mt-6 bg-gradient-to-r from-purple-500 to-pink-600 text-white font-semibold rounded-xl flex items-center justify-center gap-2 hover:from-purple-600 hover:to-pink-700 transition-colors"
+        disabled={!isValid || !imageValue}
+        className="w-full py-4 mt-6 bg-gradient-to-r from-purple-500 to-pink-600 text-white font-semibold rounded-xl flex items-center justify-center gap-2 hover:from-purple-600 hover:to-pink-700 transition-colors disabled:opacity-50"
       >
         <Save size={20} /> Add Product
       </button>

@@ -18,8 +18,8 @@ export default function ProductPage() {
     },
   });
 
-  console.log("Products data:", data?.data);
-  console.log("product");
+  // console.log("Products data:", data?.data);
+  // console.log("product", data?.data[0]._id);
 
   const antIcon = (
     <LoadingOutlined style={{ fontSize: 36, color: "#ffffff" }} spin />
@@ -47,6 +47,7 @@ export default function ProductPage() {
               price={p.price}
               image={p.image}
               rating={p.rating}
+              id={p._id}
             />
           ))}
         </div>

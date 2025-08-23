@@ -29,7 +29,7 @@ export default function DashboardLayout({ children }) {
     { id: "/dashboard/add-product", label: "Add Product", icon: Plus },
     // { id: "/dashboard/products", label: "Products", icon: ShoppingBag },
     // { id: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
-    { id: "/dashboard/profile", label: "Profile", icon: User },
+    // { id: "/dashboard/profile", label: "Profile", icon: User },
     // { id: "/dashboard/settings", label: "Settings", icon: Settings },
   ];
 
