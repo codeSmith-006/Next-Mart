@@ -1,12 +1,35 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Camera, Save } from "lucide-react";
 import { LoadingOutlined } from "@ant-design/icons";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 
 export default function AddProductForm() {
+  const router = useRouter();
+  const { data: session, status } = useSession();
+  const [authLoading, setAuthLoading] = useState(true); // ✅ auth loading state
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.replace("/login"); // redirect if not logged in
+    } else if (status === "authenticated") {
+      setAuthLoading(false); // done loading
+    }
+  }, [status, router]);
+
+  // show spinner until auth is resolved
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <LoadingOutlined className="text-pink-500 text-4xl animate-spin" />
+      </div>
+    );
+  }
+
   const {
     register,
     handleSubmit,
@@ -20,7 +43,6 @@ export default function AddProductForm() {
   const [preview, setPreview] = useState(null);
 
   const imageValue = watch("image");
-
   register("image", { required: "Product image is required" });
 
   const handleFileChange = async (e) => {
